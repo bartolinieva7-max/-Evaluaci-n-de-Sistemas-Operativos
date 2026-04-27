@@ -1,0 +1,880 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes, viewport-fit=cover">
+    <title>Evaluación · Administración e Instalación de SO</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            background: linear-gradient(135deg, #e6f0fa 0%, #f0e6fa 50%, #fae6f0 100%);
+            font-family: 'Segoe UI', 'Roboto', 'Poppins', system-ui, sans-serif;
+            padding: 1rem;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .exam-wrapper {
+            max-width: 820px;
+            width: 100%;
+            margin: 0 auto;
+            background: #ffffffdd;
+            backdrop-filter: blur(3px);
+            border-radius: 2rem;
+            box-shadow: 0 22px 40px -14px rgba(0, 0, 0, 0.22);
+            padding: 1.5rem 1.8rem;
+            transition: all 0.25s;
+        }
+        .exam-header {
+            text-align: center;
+            margin-bottom: 1.4rem;
+            border-bottom: 4px solid #4a90e2;
+            padding-bottom: 0.8rem;
+        }
+        .exam-header h1 {
+            font-size: 1.9rem;
+            background: linear-gradient(135deg, #1e6f9f, #d45d00);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+            letter-spacing: -0.3px;
+            margin-bottom: 0.25rem;
+        }
+        .exam-header .subtitle {
+            color: #c75b1e;
+            font-size: 0.9rem;
+            font-weight: 700;
+            letter-spacing: 0.3px;
+        }
+        .exam-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 0.6rem;
+            background: #e8e1f3;
+            border-radius: 2rem;
+            padding: 0.55rem 1.2rem;
+            margin-bottom: 1.6rem;
+            font-weight: 700;
+            color: #1d3557;
+            font-size: 0.9rem;
+        }
+        .badge {
+            padding: 0.25rem 0.9rem;
+            border-radius: 30px;
+            font-weight: 800;
+            font-size: 0.85rem;
+            letter-spacing: 0.2px;
+        }
+        .badge-info {
+            background: #ffcc88;
+            color: #5c3d1e;
+        }
+        .badge-score {
+            background: #88ccaa;
+            color: #1b4d2e;
+        }
+        .badge-topic {
+            background: #b8c8f0;
+            color: #1e3a5f;
+            font-size: 0.78rem;
+        }
+        .question-block {
+            background: #ffffff;
+            border-radius: 1.4rem;
+            padding: 1.2rem 1.3rem;
+            margin-bottom: 1.1rem;
+            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.04);
+            border-left: 7px solid #4a90e2;
+            border-right: 1px solid #dce6f5;
+            transition: all 0.2s;
+            scroll-margin-top: 0.8rem;
+        }
+        .question-block.answered-correct {
+            border-left-color: #3cb878 !important;
+            background: #f8fff8;
+        }
+        .question-block.answered-incorrect {
+            border-left-color: #e15554 !important;
+            background: #fff6f6;
+        }
+        .q-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            flex-wrap: wrap;
+            margin-bottom: 0.8rem;
+        }
+        .q-num {
+            font-weight: 800;
+            color: #2c3e66;
+            font-size: 1rem;
+            background: #eef3ff;
+            padding: 0.15rem 0.7rem;
+            border-radius: 20px;
+        }
+        .q-topic {
+            font-size: 0.75rem;
+            color: #8b6b4d;
+            font-weight: 700;
+            background: #fff3e0;
+            padding: 0.15rem 0.7rem;
+            border-radius: 20px;
+            letter-spacing: 0.3px;
+        }
+        .question-text {
+            font-size: 1.02rem;
+            font-weight: 700;
+            color: #1f2c44;
+            margin-bottom: 0.9rem;
+            line-height: 1.45;
+        }
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 0.55rem;
+            margin-bottom: 0.7rem;
+        }
+        .option {
+            display: flex;
+            align-items: flex-start;
+            gap: 0.7rem;
+            cursor: pointer;
+            padding: 0.55rem 0.8rem;
+            border-radius: 0.9rem;
+            background: #fdfaf6;
+            border: 2px solid #e3d4c0;
+            transition: all 0.15s;
+        }
+        .option:hover {
+            background: #fff5e9;
+            border-color: #e2a860;
+            transform: scale(1.01);
+        }
+        input[type="radio"] {
+            appearance: none;
+            -webkit-appearance: none;
+            width: 1.15rem;
+            height: 1.15rem;
+            border: 2.2px solid #d45d00;
+            border-radius: 50%;
+            margin-top: 0.1rem;
+            cursor: pointer;
+            background: white;
+            flex-shrink: 0;
+            transition: 0.15s;
+        }
+        input[type="radio"]:checked {
+            background-color: #d45d00;
+            border-color: #d45d00;
+            box-shadow: inset 0 0 0 3px white;
+        }
+        .option label {
+            flex: 1;
+            font-size: 0.93rem;
+            line-height: 1.35;
+            cursor: pointer;
+            color: #2c3e66;
+            font-weight: 600;
+        }
+        .feedback-line {
+            margin-top: 0.6rem;
+            padding: 0.55rem 0.9rem;
+            border-radius: 0.8rem;
+            font-size: 0.82rem;
+            line-height: 1.4;
+            border-left: 5px solid;
+            display: none;
+            background: #fffbf0;
+            color: #2c3e50;
+        }
+        .feedback-line.show {
+            display: block;
+        }
+        .feedback-line.correct-fb {
+            border-left-color: #3cb878;
+            background: #e7faf0;
+            color: #1b5e3a;
+        }
+        .feedback-line.incorrect-fb {
+            border-left-color: #e15554;
+            background: #ffeded;
+            color: #7a2828;
+        }
+        .feedback-line.pending-fb {
+            border-left-color: #f0b040;
+            background: #fff9ed;
+            color: #6b4d1c;
+        }
+        .action-bar {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+            margin-top: 1.3rem;
+            padding-top: 0.8rem;
+            border-top: 2px solid #e9dfd0;
+        }
+        .btn {
+            border: none;
+            background: #d5c8b0;
+            color: #463a28;
+            font-weight: 800;
+            padding: 0.65rem 1.5rem;
+            border-radius: 60px;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+            letter-spacing: 0.2px;
+        }
+        .btn-primary {
+            background: #4a90e2;
+            color: white;
+        }
+        .btn-primary:hover {
+            background: #3a77c0;
+            transform: scale(1.03);
+        }
+        .btn-success {
+            background: #3cb878;
+            color: white;
+        }
+        .btn-success:hover {
+            background: #2a9d64;
+            transform: scale(1.03);
+        }
+        .btn-reset {
+            background: #d45d00;
+            color: white;
+        }
+        .btn-reset:hover {
+            background: #b04b00;
+            transform: scale(1.03);
+        }
+        .score-summary {
+            margin-top: 1.2rem;
+            text-align: center;
+            font-size: 1.15rem;
+            font-weight: 800;
+            padding: 0.8rem;
+            border-radius: 1.2rem;
+            background: #fff3d6;
+            border: 2px solid #f0b040;
+            color: #4a3515;
+            display: none;
+        }
+        .score-summary.show {
+            display: block;
+        }
+        .to-top-btn {
+            position: fixed;
+            bottom: 25px;
+            right: 25px;
+            background: #4a90e2;
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 44px;
+            height: 44px;
+            font-size: 1.3rem;
+            cursor: pointer;
+            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.2);
+            display: none;
+            z-index: 99;
+            transition: 0.2s;
+        }
+        .to-top-btn:hover {
+            background: #3a77c0;
+            transform: scale(1.1);
+        }
+        footer {
+            text-align: center;
+            font-size: 0.72rem;
+            margin-top: 1rem;
+            color: #a08866;
+            letter-spacing: 0.2px;
+        }
+        @media (max-width: 600px) {
+            .exam-wrapper {
+                padding: 1rem;
+            }
+            .question-text {
+                font-size: 0.94rem;
+            }
+            .option label {
+                font-size: 0.86rem;
+            }
+            .btn {
+                padding: 0.55rem 1.1rem;
+                font-size: 0.82rem;
+            }
+            .exam-header h1 {
+                font-size: 1.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="exam-wrapper" id="examWrapper">
+    <div class="exam-header">
+        <h1>🖥️ Evaluación de Sistemas Operativos</h1>
+        <div class="subtitle">Administración · Instalación · Linux · Windows · Scripting · Particionado</div>
+    </div>
+    <div class="exam-meta">
+        <span class="badge badge-info" id="questionCount">📋 10 preguntas</span>
+        <span class="badge badge-topic" id="topicMix">🎯 Banco: 40 preguntas</span>
+        <span class="badge badge-score" id="liveScoreDisplay">⭐ Puntuación: — / 10</span>
+    </div>
+    <div id="questionsContainer"></div>
+    <div class="action-bar">
+        <button id="correctBtn" class="btn btn-success">✅ Corregir Examen</button>
+        <button id="newExamBtn" class="btn btn-reset">🔄 Nueva Prueba (otro alumno)</button>
+    </div>
+    <div id="scoreSummary" class="score-summary"></div>
+    <footer>📌 Responde las 10 preguntas y presiona <strong>"Corregir Examen"</strong>. Cada acierto vale 1 punto. Las opciones se barajan en cada prueba.</footer>
+</div>
+<button class="to-top-btn" id="toTopBtn" title="Ir arriba">⬆</button>
+
+<script>
+    (function() {
+        // ==================== BANCO UNIFICADO DE 40 PREGUNTAS ====================
+        const fullBank = [
+            // --- Cuestionario 1: Administración de Sistemas (20 preguntas) ---
+            {
+                topic: "Linux · /var",
+                text: "Un administrador de Linux necesita investigar por qué una base de datos dejó de escribir nuevos registros. Sospecha que el volumen está lleno. ¿Qué ruta del sistema de archivos debería inspeccionar primero para verificar los registros históricos y el estado de la base de datos?",
+                options: ["/etc", "/home", "/var", "/usr"],
+                correct: "c",
+                explanation: "Correcta (c): /var es el directorio para datos variables (logs, bases de datos, colas). /etc es configuración; /home son usuarios; /usr son programas."
+            },
+            {
+                topic: "Windows · NTFS",
+                text: "En un entorno Windows, un usuario pertenece a dos grupos: 'Ventas' (con permiso de 'Lectura' permitido) y 'Temporal' (con permiso de 'Lectura' denegado). ¿Cuál será el acceso efectivo del usuario al archivo bajo el modelo NTFS?",
+                options: ["Se le permite el acceso por el principio de mayor privilegio.", "Se le deniega el acceso porque la denegación explícita tiene prioridad.", "El sistema solicita una elevación de UAC.", "El acceso se decide por orden de creación de los grupos."],
+                correct: "b",
+                explanation: "Correcta (b): En NTFS, la denegación explícita prevalece sobre los permisos permitidos, por seguridad."
+            },
+            {
+                topic: "Linux · Scripting",
+                text: "Se requiere automatizar la creación de 500 usuarios en un servidor Linux, asegurando que cada uno tenga un directorio personal y privilegios específicos de grupo. ¿Qué enfoque es el más alineado con la 'Mentalidad del Administrador'?",
+                options: ["Utilizar la interfaz gráfica (GUI) de gestión de usuarios para evitar errores de sintaxis.", "Ejecutar useradd manualmente 500 veces para garantizar la supervisión individual.", "Desarrollar un script .sh que procese un archivo de texto con los nombres de usuario.", "Usar usermod repetidamente después de crear los usuarios de forma genérica."],
+                correct: "c",
+                explanation: "Correcta (c): La automatización con scripts es la herramienta más potente para tareas masivas, eliminando error humano."
+            },
+            {
+                topic: "Linux · Diagnóstico",
+                text: "Un servidor Linux presenta una degradación de rendimiento. El administrador nota que el sistema responde lentamente pero no hay errores de disco. ¿Qué combinación de comandos debería usar para diagnosticar si el cuello de botella es la CPU o la memoria RAM física?",
+                options: ["df y rm", "top y free", "ls y pwd", "chmod y chown"],
+                correct: "b",
+                explanation: "Correcta (b): top monitorea CPU/procesos; free muestra consumo de memoria RAM."
+            },
+            {
+                topic: "Seguridad · PoLP",
+                text: "Al aplicar el Principio de Mínimo Privilegio (PoLP), un desarrollador solicita acceso 'Control Total' a una carpeta de producción para corregir un bug. ¿Cuál es la acción técnica correcta según el material?",
+                options: ["Otorgar el acceso solicitado temporalmente para no retrasar la corrección.", "Denegar el acceso y realizar la corrección uno mismo como administrador.", "Asignar solo los permisos estrictamente necesarios (ej. Lectura y Ejecución) para la tarea.", "Mover los archivos a la carpeta /home del desarrollador para que trabaje allí."],
+                correct: "c",
+                explanation: "Correcta (c): El PoLP asigna únicamente los permisos necesarios para la tarea, minimizando riesgos."
+            },
+            {
+                topic: "Windows · UAC",
+                text: "Un script de PowerShell (.ps1) falla al intentar configurar un servicio en un servidor Windows. El error indica 'Acceso Denegado' a pesar de que el administrador está ejecutando la consola. ¿Qué mecanismo de seguridad está probablemente interviniendo?",
+                options: ["El sistema de archivos EXT4 no reconoce el script.", "El Control de Cuentas de Usuario (UAC) requiere una confirmación explícita o elevación.", "El comando sudo no fue invocado antes del script.", "El archivo .ps1 no tiene permisos de ejecución rwx de Linux."],
+                correct: "b",
+                explanation: "Correcta (b): UAC en Windows requiere elevación explícita incluso para administradores, evitando acciones en segundo plano."
+            },
+            {
+                topic: "Linux · Permisos",
+                text: "Se desea cambiar la propiedad de un archivo de configuración crítico en Linux del usuario 'invitado' al usuario 'root'. ¿Qué comando es el adecuado para esta operación?",
+                options: ["chmod", "usermod", "chown", "gpasswd"],
+                correct: "c",
+                explanation: "Correcta (c): chown cambia el propietario de un archivo. chmod cambia permisos; usermod modifica usuarios."
+            },
+            {
+                topic: "Windows · systeminfo",
+                text: "Un administrador necesita verificar qué parches de seguridad han sido instalados recientemente en un servidor Windows sin usar la interfaz gráfica. ¿Qué comando de consola proporciona esta información general del sistema?",
+                options: ["tasklist", "systeminfo", "dir /s", "tree"],
+                correct: "b",
+                explanation: "Correcta (b): systeminfo muestra estado general, incluyendo hotfixes y parches de seguridad."
+            },
+            {
+                topic: "Gestión · Grupos",
+                text: "En la gestión de usuarios, se decide que los empleados del departamento de 'Contabilidad' no deben poder modificar los archivos de 'Auditoría', solo leerlos. ¿Cuál es la estrategia de administración más escalable?",
+                options: ["Modificar los permisos de cada empleado de contabilidad uno por uno.", "Crear un grupo 'Contabilidad', añadir a los usuarios y asignar el permiso de lectura del directorio al grupo.", "Dar a todos los usuarios acceso total y confiar en su ética profesional.", "Usar el comando userdel para los usuarios que intenten modificar archivos."],
+                correct: "b",
+                explanation: "Correcta (b): La gestión por grupos es escalable y organizada, evitando permisos individuales."
+            },
+            {
+                topic: "Linux vs Windows",
+                text: "¿Cuál es la principal diferencia arquitectónica en la gestión de permisos entre Linux y Windows según las fuentes?",
+                options: ["Linux usa ACL detalladas y Windows usa el modelo estricto rwx.", "Linux no permite grupos, mientras que Windows sí.", "Windows utiliza ACL para una granularidad absoluta, mientras que Linux se basa en el modelo de Usuario/Grupo/Resto (rwx).", "No hay diferencias; ambos usan el sistema NTFS para los permisos."],
+                correct: "c",
+                explanation: "Correcta (c): Linux usa modelo rwx (usuario/grupo/otros); Windows usa ACL para control granular."
+            },
+            {
+                topic: "Linux · sudo",
+                text: "Un administrador de sistemas Linux necesita ejecutar una tarea de mantenimiento que requiere privilegios de superusuario, pero tiene prohibido iniciar sesión directamente como la cuenta root por motivos de auditoría. ¿Qué herramienta debe utilizar?",
+                options: ["uac", "sudo", "gpasswd", "systemctl"],
+                correct: "b",
+                explanation: "Correcta (b): sudo permite ejecutar comandos como superusuario con trazabilidad en logs, sin iniciar sesión como root."
+            },
+            {
+                topic: "Windows · System32",
+                text: "Se le pide que diseñe una estructura de directorios para una nueva aplicación en Windows. ¿En qué ubicación estándar debería residir el núcleo de las herramientas y binarios del sistema operativo?",
+                options: ["C:\\Users", "C:\\Windows\\System32", "/etc", "/var"],
+                correct: "b",
+                explanation: "Correcta (b): C:\\Windows\\System32 alberga el núcleo y herramientas del sistema en Windows."
+            },
+            {
+                topic: "Linux · pwd",
+                text: "Un script en Linux intenta crear un nuevo directorio de proyecto, pero falla. El administrador sospecha que el script no conoce su ubicación actual en el árbol de directorios. ¿Qué comando de Bash devolvería la ruta actual?",
+                options: ["ls", "cd", "pwd", "mkdir"],
+                correct: "c",
+                explanation: "Correcta (c): pwd (print working directory) muestra la ruta actual. ls lista; cd cambia; mkdir crea."
+            },
+            {
+                topic: "Windows · PowerShell",
+                text: "¿Cuál es el beneficio crítico de utilizar scripts de PowerShell (.ps1) en entornos corporativos Windows sobre los scripts de Bash?",
+                options: ["Son compatibles nativamente con servidores Linux antiguos.", "Tienen una integración profunda con el ecosistema .NET y Active Directory.", "No requieren permisos de administrador para ejecutarse.", "Son más simples de escribir que los comandos de consola tradicionales."],
+                correct: "b",
+                explanation: "Correcta (b): PowerShell se integra profundamente con .NET y Active Directory, ideal para administración Windows."
+            },
+            {
+                topic: "Linux · userdel",
+                text: "Al eliminar a un empleado de la empresa, el administrador debe asegurarse de que sus accesos sean revocados inmediatamente. ¿Cuál es el comando correcto en Linux para este paso del ciclo de vida del usuario?",
+                options: ["usermod", "groupadd", "userdel", "rm -rf"],
+                correct: "c",
+                explanation: "Correcta (c): userdel elimina al usuario del sistema, revocando sus accesos."
+            },
+            {
+                topic: "Admin · Entorno",
+                text: "Un sistema de archivos en Linux reporta que no queda espacio, pero al borrar archivos grandes el error persiste. El administrador sospecha que hay procesos manteniendo archivos abiertos. ¿Qué pilar de la administración de sistemas se está viendo comprometido aquí?",
+                options: ["El Poder (CLI)", "El Acceso (Usuarios)", "El Entorno (Sistemas de Archivos)", "La Automatización"],
+                correct: "c",
+                explanation: "Correcta (c): El 'Entorno' comprende sistemas de archivos y organización de datos; un fallo en liberación de espacio afecta este pilar."
+            },
+            {
+                topic: "Windows · tasklist",
+                text: "Un administrador quiere listar todos los procesos activos en un servidor Windows para identificar un programa que consume demasiada memoria. ¿Qué comando debería usar?",
+                options: ["top", "systeminfo", "tasklist", "df"],
+                correct: "c",
+                explanation: "Correcta (c): tasklist muestra los procesos activos en Windows. top es Linux; systeminfo muestra configuración; df es disco."
+            },
+            {
+                topic: "Linux · rwx",
+                text: "En Linux, si un archivo tiene permisos rwx para el 'Grupo', ¿qué puede hacer un miembro de ese grupo con el archivo?",
+                options: ["Solo leerlo.", "Leerlo y escribir en él, pero no ejecutarlo.", "Leerlo, modificarlo y ejecutarlo.", "Solo cambiarle el propietario."],
+                correct: "c",
+                explanation: "Correcta (c): rwx = read, write, execute. Puede leer, modificar y ejecutar."
+            },
+            {
+                topic: "Admin · CLI",
+                text: "Un administrador decide migrar la gestión de una red pequeña de interfaces gráficas a la línea de comandos. ¿Cuál es la razón técnica principal que justifica este 'Salto Cualitativo'?",
+                options: ["Las interfaces gráficas son más seguras contra virus.", "La línea de comandos es la herramienta más potente para obtener velocidad absoluta y capacidad de automatización a gran escala.", "La CLI es más fácil de aprender para usuarios ocasionales.", "Microsoft y Linux planean eliminar las interfaces gráficas en el futuro."],
+                correct: "b",
+                explanation: "Correcta (b): La CLI ofrece control total, velocidad y automatización masiva, ideal para profesionales."
+            },
+            {
+                topic: "Linux · usermod",
+                text: "¿Qué acción de usermod en Linux es fundamental para mantener la organización según el material?",
+                options: ["Crear la contraseña inicial del usuario.", "Eliminar definitivamente los logs del usuario.", "Ajustar privilegios y directorios del usuario durante su vida activa.", "Listar los archivos en el directorio /home."],
+                correct: "c",
+                explanation: "Correcta (c): usermod modifica cuentas existentes, ajustando privilegios y directorios según necesidades cambiantes."
+            },
+
+            // --- Cuestionario 2: Instalación de Sistemas Operativos (20 preguntas) ---
+            {
+                topic: "Particionado · GPT",
+                text: "Un técnico intenta instalar Windows 11 en un disco de 4TB, pero el sistema solo le permite crear una partición de 2TB y el resto del espacio queda como 'no asignado' sin opción a usarse. ¿Cuál es la causa raíz más probable?",
+                options: ["El disco tiene un daño físico en los sectores superiores a 2TB.", "Se utilizó un esquema de particiones MBR en lugar de GPT.", "El instalador de Windows no soporta volúmenes de más de 2TB de forma nativa.", "La versión del sistema operativo es de 32 bits."],
+                correct: "b",
+                explanation: "Correcta (b): El límite de particiones en discos con BIOS/MBR es 2TB, mientras que UEFI/GPT soporta discos mayores."
+            },
+            {
+                topic: "Instalación · Legacy",
+                text: "Durante la fase de POST, el sistema no detecta la unidad USB booteable recién creada, aunque la unidad funciona en otros equipos modernos. Al revisar el Setup, el técnico nota que el equipo es de 2012 y solo soporta BIOS Legacy. ¿Qué ajuste en la creación del medio falló?",
+                options: ["No se validó la integridad con SHA-256.", "Se seleccionó el esquema de partición GPT al 'quemar' la ISO.", "El archivo ISO estaba corrupto durante la descarga.", "La unidad USB no tiene suficiente velocidad de I/O."],
+                correct: "b",
+                explanation: "Correcta (b): GPT es para UEFI, MBR para Legacy. Un equipo BIOS Legacy no reconocerá GPT."
+            },
+            {
+                topic: "Arquitectura · 32 bits",
+                text: "Un servidor con 32GB de RAM muestra en el sistema operativo que solo hay 3.5GB 'utilizables'. ¿Qué limitación técnica explica este comportamiento?",
+                options: ["El kernel del sistema operativo está dañado.", "Se instaló una arquitectura de 32 bits (x86).", "La memoria RAM no es compatible con la placa base.", "Se debe activar el modo 'Fast Boot' en la UEFI."],
+                correct: "b",
+                explanation: "Correcta (b): La arquitectura x86 (32 bits) tiene un límite de direccionamiento de memoria (~3.5GB)."
+            },
+            {
+                topic: "Drivers · Post-instalación",
+                text: "Tras una instalación limpia de Windows, el usuario reporta que la resolución de pantalla es baja y no puede conectarse a Wi-Fi, aunque el Administrador de Dispositivos no muestra 'pantallazos azules'. ¿Qué acción debe realizar el técnico?",
+                options: ["Reinstalar el sistema operativo desde cero.", "Ejecutar un apt upgrade inmediatamente.", "Identificar las 'advertencias amarillas' e instalar drivers específicos del fabricante.", "Cambiar el disco duro por un NVMe para mejorar el rendimiento."],
+                correct: "c",
+                explanation: "Correcta (c): Las advertencias amarillas indican hardware sin driver. Los drivers específicos del fabricante son necesarios."
+            },
+            {
+                topic: "Firmware · Secure Boot",
+                text: "Al intentar instalar una distribución de Linux en 'Dual Boot' con Windows, el instalador de Linux no puede ver las particiones del disco duro. ¿Qué configuración de Firmware podría estar causando la invisibilidad del hardware?",
+                options: ["Secure Boot activado.", "El orden de la Boot Priority es incorrecto.", "Falta la partición EFI de 100MB.", "El modo de operación del controlador de disco está en un formato propietario no reconocido."],
+                correct: "a",
+                explanation: "Correcta (a): Secure Boot puede bloquear la detección de particiones por parte del instalador."
+            },
+            {
+                topic: "Instalación · Fases",
+                text: "¿En qué momento exacto de la 'Anatomía de la Instalación' se define la estructura de rutas como /etc en Linux o el Registro en Windows?",
+                options: ["Durante la Copia Física de datos.", "Durante la Descompresión de archivos (CAB/tar.gz).", "Durante la Configuración Lógica.", "Durante la Inyección del Boot Loader."],
+                correct: "c",
+                explanation: "Correcta (c): La configuración lógica crea la estructura de directorios y registro."
+            },
+            {
+                topic: "Virtualización",
+                text: "Un técnico debe desplegar un entorno de pruebas para analizar malware sin poner en riesgo el hardware físico. Según la metodología sugerida, ¿cuál es la mejor opción?",
+                options: ["Instalar Windows Enterprise en una partición separada.", "Usar virtualización (VirtualBox/VMware) y aprovechar los 'snapshots'.", "Crear un Logbook detallado de cada instalación.", "Usar una distribución Kali Linux para el análisis."],
+                correct: "b",
+                explanation: "Correcta (b): La virtualización con snapshots permite experimentar sin riesgo."
+            },
+            {
+                topic: "Particiones · Recuperación",
+                text: "Si un sistema presenta una falla crítica y no inicia el SO, pero la Partición de Recuperación está intacta, ¿cuál es su función principal según el diseño lógico del espacio?",
+                options: ["Almacenar el cargador de arranque GRUB.", "Proveer un espacio reservado con herramientas para restaurar el sistema.", "Actuar como memoria RAM virtual (Swap).", "Guardar los drivers específicos del fabricante."],
+                correct: "b",
+                explanation: "Correcta (b): La partición de recuperación contiene herramientas de restauración."
+            },
+            {
+                topic: "Instalación · SHA-256",
+                text: "¿Por qué es fundamental realizar una verificación de Checksum (SHA-256) antes de proceder con la instalación de un SO?",
+                options: ["Para acelerar la velocidad de I/O durante la transferencia bruta.", "Para asegurar que el esquema de partición sea GPT.", "Para validar la integridad de la imagen y evitar errores por corrupción de archivos.", "Para que el firmware UEFI reconozca la firma digital del medio."],
+                correct: "c",
+                explanation: "Correcta (c): SHA-256 valida la integridad de la imagen ISO."
+            },
+            {
+                topic: "Windows · Ediciones",
+                text: "En un entorno corporativo que requiere cifrado de disco BitLocker y administración de dominios, ¿qué edición de Windows es la mínima requerida?",
+                options: ["Windows Home.", "Windows Pro.", "Windows Basic.", "Ubuntu Desktop."],
+                correct: "b",
+                explanation: "Correcta (b): Windows Pro incluye BitLocker, Hyper-V y unión a dominios. Home no tiene esas características."
+            },
+            {
+                topic: "OOBE · Privilegios",
+                text: "Durante el proceso de OOBE (Out-of-Box Experience), el técnico decide crear una cuenta de Administrador y una cuenta Estándar. ¿Qué principio de seguridad está aplicando?",
+                options: ["Auditoría de Privacidad.", "Regla de privilegios mínimos.", "Consentimiento de Telemetría.", "Vinculación a Active Directory."],
+                correct: "b",
+                explanation: "Correcta (b): El principio de privilegios mínimos asigna solo los permisos necesarios."
+            },
+            {
+                topic: "UEFI · Partición EFI",
+                text: "Un sistema UEFI falla al arrancar y muestra un error de 'Cargador de arranque no encontrado'. ¿En qué partición física debería el técnico buscar el problema?",
+                options: ["En la Partición Principal (C:).", "En la Partición de Recuperación.", "En la Partición de Sistema (EFI) de 100-500MB.", "En el MBR del sector 0 del disco."],
+                correct: "c",
+                explanation: "Correcta (c): En UEFI, el bootloader está en la partición EFI. MBR no se usa en UEFI."
+            },
+            {
+                topic: "Linux · Server",
+                text: "Se requiere un servidor para una base de datos que consuma el mínimo de recursos de hardware y no necesita interfaz gráfica. ¿Cuál es la mejor elección?",
+                options: ["Ubuntu Desktop.", "Kali Linux.", "Ubuntu Server.", "Windows Enterprise."],
+                correct: "c",
+                explanation: "Correcta (c): Ubuntu Server es liviano, sin GUI, optimizado para servicios."
+            },
+            {
+                topic: "Backup · Regla de Oro",
+                text: "¿Cuál es la 'Regla de Oro' que debe ejecutarse antes de cualquier modificación de particiones en un equipo con uso previo?",
+                options: ["Configurar el Fast Boot en la UEFI.", "Actualizar los drivers a la última versión.", "Realizar un respaldo de datos (Backup).", "Verificar el SHA-256 de la ISO."],
+                correct: "c",
+                explanation: "Correcta (c): El backup es el paso cero para evitar pérdida irrecuperable."
+            },
+            {
+                topic: "Drivers · Kernel",
+                text: "¿Qué componente del ecosistema actúa como la 'capa de traducción' entre el núcleo lógico (Kernel) y la base física (Hardware)?",
+                options: ["El Bootloader (GRUB/Windows Boot Manager).", "Los Drivers (Controladores específicos).", "El Firmware (UEFI).", "La Interfaz Gráfica (GUI)."],
+                correct: "b",
+                explanation: "Correcta (b): Los drivers son la capa de traducción entre SO y hardware."
+            },
+            {
+                topic: "Seguridad · Malware",
+                text: "Un técnico instala un software de origen desconocido que requiere 'permisos de kernel'. ¿Cuál es el riesgo inminente según las advertencias de seguridad?",
+                options: ["Que el sistema se vuelva más lento debido a la descompresión.", "La inyección de malware a nivel de kernel, comprometiendo todo el sistema.", "Que se borre la partición de recuperación automáticamente.", "Que el Secure Boot se desactive de forma permanente."],
+                correct: "b",
+                explanation: "Correcta (b): El malware a nivel de kernel compromete todo el sistema."
+            },
+            {
+                topic: "Boot Priority",
+                text: "Al configurar el orden de arranque (Boot Priority), el técnico nota que el disco duro está primero pero quiere iniciar desde una USB. ¿Qué sucede si no intercepta el proceso?",
+                options: ["El sistema entrará automáticamente al modo POST de nuevo.", "El sistema cargará el SO actual del disco en lugar del instalador.", "La UEFI borrará el contenido de la USB por seguridad.", "El hardware se dañará por conflicto de E/S."],
+                correct: "b",
+                explanation: "Correcta (b): Si el disco duro tiene prioridad, cargará el SO residente."
+            },
+            {
+                topic: "Requisitos · Mínimos",
+                text: "¿Cuál es la principal diferencia entre requerimientos 'Mínimos' y 'Recomendados'?",
+                options: ["Los mínimos son para 32 bits y los recomendados para 64 bits.", "Los mínimos solo permiten la supervivencia (inicio), los recomendados garantizan rendimiento óptimo.", "Los mínimos incluyen drivers y los recomendados incluyen software de oficina.", "Los mínimos no requieren partición EFI."],
+                correct: "b",
+                explanation: "Correcta (b): Mínimos = operatividad básica; recomendados = rendimiento óptimo."
+            },
+            {
+                topic: "Linux · EXT4",
+                text: "Un sistema Linux utiliza el sistema de archivos EXT4 en su partición principal. ¿Qué ventaja ofrece sobre otros sistemas según la gestión de particiones?",
+                options: ["Es el único que soporta el cargador GRUB.", "Permite la compresión nativa en formato CAB.", "Ofrece rendimiento y fiabilidad superior en entornos Linux.", "Es obligatorio para que funcione la partición EFI."],
+                correct: "c",
+                explanation: "Correcta (c): EXT4 es el sistema de archivos estándar en Linux por su rendimiento y fiabilidad."
+            },
+            {
+                topic: "Aprendizaje · Comparativo",
+                text: "Si un técnico desea comparar la estructura de un disco único frente a un árbol de directorios jerárquico, ¿qué metodología debería seguir según las sugerencias finales?",
+                options: ["Instalar únicamente Windows Pro.", "Realizar un aprendizaje comparativo instalando Windows y Linux en paralelo.", "Enfocarse solo en la documentación del Logbook.", "Usar solo terminales sin interfaz gráfica."],
+                correct: "b",
+                explanation: "Correcta (b): Comparar ambos sistemas permite entender diferencias entre C:\\ y /etc, /bin."
+            }
+        ];
+
+        const LETTERS = ['a', 'b', 'c', 'd'];
+
+        function shuffleQuestionOptions(originalQ) {
+            const items = originalQ.options.map((text, idx) => ({ text, origIndex: idx }));
+            for (let i = items.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [items[i], items[j]] = [items[j], items[i]];
+            }
+            const newOptions = items.map(item => item.text);
+            const origCorrectIdx = LETTERS.indexOf(originalQ.correct);
+            let newCorrectIdx = -1;
+            for (let i = 0; i < items.length; i++) {
+                if (items[i].origIndex === origCorrectIdx) {
+                    newCorrectIdx = i;
+                    break;
+                }
+            }
+            const newCorrectLetter = LETTERS[newCorrectIdx];
+            let newExplanation = originalQ.explanation;
+            const regex = /^Correcta \([a-d]\):\s*/i;
+            const match = newExplanation.match(regex);
+            if (match) {
+                const rest = newExplanation.substring(match[0].length);
+                newExplanation = `Correcta (${newCorrectLetter}): ${rest}`;
+            }
+            return {
+                topic: originalQ.topic,
+                text: originalQ.text,
+                options: newOptions,
+                correct: newCorrectLetter,
+                explanation: newExplanation
+            };
+        }
+
+        const TOTAL_QUESTIONS = 10;
+        let currentExamQuestions = [];
+        let userAnswers = new Array(TOTAL_QUESTIONS).fill(null);
+        let examCorrected = false;
+
+        const questionsContainer = document.getElementById('questionsContainer');
+        const correctBtn = document.getElementById('correctBtn');
+        const newExamBtn = document.getElementById('newExamBtn');
+        const scoreSummary = document.getElementById('scoreSummary');
+        const liveScoreDisplay = document.getElementById('liveScoreDisplay');
+        const questionCountSpan = document.getElementById('questionCount');
+        const topicMixSpan = document.getElementById('topicMix');
+        const toTopBtn = document.getElementById('toTopBtn');
+
+        function initNewExam() {
+            const selectedIndices = [];
+            while (selectedIndices.length < TOTAL_QUESTIONS) {
+                const r = Math.floor(Math.random() * fullBank.length);
+                if (!selectedIndices.includes(r)) selectedIndices.push(r);
+            }
+            currentExamQuestions = selectedIndices.map(idx => shuffleQuestionOptions(fullBank[idx]));
+            userAnswers = new Array(TOTAL_QUESTIONS).fill(null);
+            examCorrected = false;
+            scoreSummary.classList.remove('show');
+            scoreSummary.innerHTML = '';
+            liveScoreDisplay.textContent = '⭐ Puntuación: — / 10';
+            questionCountSpan.textContent = `📋 ${TOTAL_QUESTIONS} preguntas`;
+            const topics = [...new Set(currentExamQuestions.map(q => q.topic))];
+            topicMixSpan.textContent = `🎯 Temas: ${topics.slice(0, 4).join(', ')}${topics.length > 4 ? '...' : ''}`;
+            renderAllQuestions();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function saveAnswer(index, letter) {
+            if (examCorrected) return;
+            userAnswers[index] = letter;
+            updateLiveScorePreview();
+            updateQuestionBlockVisual(index);
+        }
+
+        function updateLiveScorePreview() {
+            let correctCount = 0;
+            for (let i = 0; i < TOTAL_QUESTIONS; i++) {
+                if (userAnswers[i] && userAnswers[i] === currentExamQuestions[i].correct) correctCount++;
+            }
+            liveScoreDisplay.textContent = `⭐ Puntuación: ${correctCount} / ${TOTAL_QUESTIONS}`;
+        }
+
+        function updateQuestionBlockVisual(index) {
+            const block = document.getElementById(`q-block-${index}`);
+            if (!block) return;
+            block.classList.remove('answered-correct', 'answered-incorrect');
+            if (examCorrected) {
+                const q = currentExamQuestions[index];
+                const userAns = userAnswers[index];
+                if (userAns) {
+                    block.classList.add(userAns === q.correct ? 'answered-correct' : 'answered-incorrect');
+                }
+            }
+            if (examCorrected) {
+                const fbEl = document.getElementById(`fb-${index}`);
+                if (fbEl) updateFeedbackElement(fbEl, index);
+            }
+        }
+
+        function renderAllQuestions() {
+            let html = '';
+            currentExamQuestions.forEach((q, idx) => {
+                const selected = userAnswers[idx];
+                const disabledAttr = examCorrected ? 'disabled' : '';
+                let blockClass = '';
+                if (examCorrected && selected) {
+                    blockClass = selected === q.correct ? 'answered-correct' : 'answered-incorrect';
+                }
+                html += `
+                <div class="question-block ${blockClass}" id="q-block-${idx}">
+                    <div class="q-header">
+                        <span class="q-num">📌 Pregunta ${idx + 1} de ${TOTAL_QUESTIONS}</span>
+                        <span class="q-topic">🔖 ${q.topic}</span>
+                    </div>
+                    <div class="question-text">${q.text}</div>
+                    <div class="options" id="options-${idx}">
+                `;
+                q.options.forEach((opt, optIdx) => {
+                    const letter = LETTERS[optIdx];
+                    const isChecked = (selected === letter);
+                    html += `
+                        <div class="option" data-letter="${letter}" data-qindex="${idx}">
+                            <input type="radio" name="q_${idx}" value="${letter}" id="opt_${idx}_${letter}" ${isChecked ? 'checked' : ''} ${disabledAttr}>
+                            <label for="opt_${idx}_${letter}"><strong>${letter.toUpperCase()})</strong> ${opt}</label>
+                        </div>
+                    `;
+                });
+                html += `
+                    </div>
+                    <div class="feedback-line ${examCorrected ? 'show' : ''} ${examCorrected ? (selected === q.correct ? 'correct-fb' : (selected ? 'incorrect-fb' : 'pending-fb')) : ''}" id="fb-${idx}">
+                        ${examCorrected ? getFeedbackText(idx) : ''}
+                    </div>
+                </div>
+                `;
+            });
+            questionsContainer.innerHTML = html;
+
+            document.querySelectorAll('.option').forEach(div => {
+                const qIndex = parseInt(div.getAttribute('data-qindex'));
+                const letter = div.getAttribute('data-letter');
+                const radio = div.querySelector('input[type="radio"]');
+                if (radio) {
+                    radio.addEventListener('change', () => {
+                        if (radio.checked) saveAnswer(qIndex, letter);
+                    });
+                }
+                div.addEventListener('click', (e) => {
+                    if (examCorrected) return;
+                    if (e.target.tagName !== 'INPUT') {
+                        const radioInside = div.querySelector('input');
+                        if (radioInside && !radioInside.checked) {
+                            radioInside.checked = true;
+                            saveAnswer(qIndex, letter);
+                        }
+                    }
+                });
+            });
+            updateLiveScorePreview();
+        }
+
+        function getFeedbackText(index) {
+            const q = currentExamQuestions[index];
+            const userAns = userAnswers[index];
+            if (!userAns) {
+                const correctIdx = LETTERS.indexOf(q.correct);
+                return `⚠️ <strong>Sin responder.</strong> La respuesta correcta es ${q.correct.toUpperCase()}) ${q.options[correctIdx]}.<br>${q.explanation}`;
+            }
+            if (userAns === q.correct) {
+                return `✅ <strong>¡Correcto!</strong> ${q.explanation}`;
+            } else {
+                const correctIdx = LETTERS.indexOf(q.correct);
+                return `❌ <strong>Incorrecto.</strong> La respuesta correcta es ${q.correct.toUpperCase()}) ${q.options[correctIdx]}.<br>${q.explanation}`;
+            }
+        }
+
+        function updateFeedbackElement(fbEl, index) {
+            const q = currentExamQuestions[index];
+            const userAns = userAnswers[index];
+            fbEl.innerHTML = getFeedbackText(index);
+            fbEl.classList.remove('correct-fb', 'incorrect-fb', 'pending-fb');
+            if (!userAns) fbEl.classList.add('pending-fb');
+            else if (userAns === q.correct) fbEl.classList.add('correct-fb');
+            else fbEl.classList.add('incorrect-fb');
+            fbEl.classList.add('show');
+        }
+
+        function correctExam() {
+            if (examCorrected) {
+                alert('El examen ya fue corregido. Presiona "Nueva Prueba" para generar otra evaluación.');
+                return;
+            }
+            const unanswered = userAnswers.filter(a => a === null).length;
+            if (unanswered > 0) {
+                if (!confirm(`Aún tienes ${unanswered} pregunta(s) sin responder. Las no respondidas contarán como incorrectas. ¿Deseas continuar?`)) return;
+            }
+            examCorrected = true;
+            let correctCount = 0;
+            for (let i = 0; i < TOTAL_QUESTIONS; i++) {
+                if (userAnswers[i] === currentExamQuestions[i].correct) correctCount++;
+            }
+            for (let i = 0; i < TOTAL_QUESTIONS; i++) {
+                const block = document.getElementById(`q-block-${i}`);
+                const fbEl = document.getElementById(`fb-${i}`);
+                const q = currentExamQuestions[i];
+                const userAns = userAnswers[i];
+                const radios = document.querySelectorAll(`input[name="q_${i}"]`);
+                radios.forEach(r => r.disabled = true);
+                if (block) {
+                    block.classList.remove('answered-correct', 'answered-incorrect');
+                    if (userAns) block.classList.add(userAns === q.correct ? 'answered-correct' : 'answered-incorrect');
+                }
+                if (fbEl) updateFeedbackElement(fbEl, i);
+            }
+            const percent = Math.round((correctCount / TOTAL_QUESTIONS) * 100);
+            let emoji = '🌟', message = '';
+            if (percent >= 90) { emoji = '🏆'; message = '¡Excelente dominio de los conceptos!'; }
+            else if (percent >= 70) { emoji = '👍'; message = 'Buen trabajo, repasa algunos temas.'; }
+            else if (percent >= 50) { emoji = '📚'; message = 'Necesitas reforzar varios conceptos clave.'; }
+            else { emoji = '💪'; message = 'Es recomendable repasar todo el material.'; }
+            scoreSummary.innerHTML = `${emoji} <strong>Resultado:</strong> ${correctCount} de ${TOTAL_QUESTIONS} aciertos (${percent}%)<br><span style="font-size:0.9rem;">${message}</span>`;
+            scoreSummary.classList.add('show');
+            liveScoreDisplay.textContent = `⭐ Puntuación: ${correctCount} / ${TOTAL_QUESTIONS}`;
+            scoreSummary.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+
+        function newExam() {
+            if (examCorrected || userAnswers.some(a => a !== null)) {
+                if (!confirm('¿Generar una nueva prueba aleatoria? Se perderán las respuestas actuales.')) return;
+            }
+            initNewExam();
+        }
+
+        correctBtn.addEventListener('click', correctExam);
+        newExamBtn.addEventListener('click', newExam);
+        window.addEventListener('scroll', () => {
+            toTopBtn.style.display = window.scrollY > 500 ? 'flex' : 'none';
+        });
+        toTopBtn.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
+
+        initNewExam();
+    })();
+</script>
+</body>
+</html>
